@@ -3,27 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0b101a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<title>RankVerify</title>
-<link rel="manifest" href="manifest.webmanifest">
+<title>RankVerify · Rank checks for competitive leagues</title>
+<meta name="description" content="RankVerify standardizes rank checks for amateur Call of Duty leagues: players submit proof, staff verify it, admins sign off, and every decision is logged.">
+<meta property="og:title" content="RankVerify · Rank checks for competitive leagues">
+<meta property="og:description" content="Standard rank checks, less staff time and fewer eligibility disputes for amateur CoD leagues.">
+<script src="landing.js"></script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#"><img src="logo-mark.svg" alt="" width="34" height="34">RankVerify</a>
-  <div id="bar" class="bar"></div>
+  <a class="brand" href="./"><img src="logo-mark.svg" alt="" width="34" height="34">RankVerify</a>
+  <nav>
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#partners">Founding leagues</a>
+    <a class="btn" href="app/">Sign in</a>
+  </nav>
 </header>
-<main id="app"><p class="muted">Loading…</p></main>
-<div id="toast" role="status" aria-live="polite"></div>
-<script src="config.js"></script>
-<script type="module" src="app.js"></script>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="kicker">Competitive integrity for amateur leagues</div>
+    <h1>Rank checks your league<br>can stand behind.</h1>
+    <p class="lead">RankVerify gives every player the same check. Players submit their ranked history with proof, your staff verify it, your admins sign off, and every decision is on record.</p>
+    <div class="actions">
+      <a class="btn acc" href="#partners">Become a founding league</a>
+      <a class="btn ghost" href="app/">Sign in with Discord</a>
+    </div>
+    <p class="note">Player or staff in a league that uses RankVerify? Sign in to submit or review checks.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Built by a league admin, for league admins</h2>
+    <p class="sub">Rank checks usually mean screenshots in DMs, rules applied differently by each staff member, and arguments after a decision. RankVerify replaces that with one process.</p>
+    <div class="grid">
+      <div class="card"><h3>The same rules every time</h3><p>Your rank ceilings, minimum games and qualifying seasons are applied to every player the same way, no matter which staff member runs the check.</p></div>
+      <div class="card"><h3>Less staff time</h3><p>Players do the data entry and upload their own proof. Staff only verify it, and clear passes don't need an admin.</p></div>
+      <div class="card"><h3>Fewer disputes</h3><p>Every check records who verified each season, what proof they used and who made the final call, so decisions hold up when a team questions them.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">Access comes from the roles people already have in your Discord server. There's no bot to install and no separate accounts to manage.</p>
+    <div class="grid four">
+      <div class="card"><div class="num">STEP 1</div><h3>Players submit</h3><p>Players sign in with Discord, add their Activision ID and list each ranked season with peak rank, W/L, K/D and a screenshot as proof.</p></div>
+      <div class="card"><div class="num">STEP 2</div><h3>Staff verify</h3><p>Staff check each season against its proof and mark it verified, with their name stamped on it, or send it back with what to fix.</p></div>
+      <div class="card"><div class="num">STEP 3</div><h3>RankVerify screens</h3><p>Your league's rules run automatically. Clear passes go through, and anything above a ceiling, short on games or unusual goes to your admins.</p></div>
+      <div class="card"><div class="num">STEP 4</div><h3>Admins sign off</h3><p>Admins approve or deny with an internal note and an optional message to the player. The player sees the decision, and your log channel gets a post.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap split">
+    <div>
+      <h2>Your league, your rules</h2>
+      <p class="sub">Each league sets its own policy and only ever sees its own players' checks. Changes apply to new screenings, so past decisions stay as they were made.</p>
+      <a class="btn ghost" href="#partners">Talk to us about your league</a>
+    </div>
+    <ul class="ticks">
+      <li>Rank ceilings, minimum games and qualifying seasons for each division</li>
+      <li>Choose which titles and seasons count, and mark seasons as review-only</li>
+      <li>Proof required for every season, with optional VOD rank checks</li>
+      <li>Combat Record screenshots read on the player's own device, with the math checked</li>
+      <li>One player record across Activision ID changes and new CoD titles</li>
+      <li>Activity log of every action, plus posts to your Discord log channel</li>
+      <li>Works on any phone; players can add it to their home screen</li>
+    </ul>
+  </div>
+</section>
+
+<section id="partners">
+  <div class="wrap">
+    <div class="partner">
+      <h2>Founding league program</h2>
+      <p class="sub tight">We're opening RankVerify to a small group of leagues before launch. Founding leagues help shape the product and keep a lower rate when paid plans begin.</p>
+      <ul class="ticks">
+        <li>Free during the beta</li>
+        <li>We set up your divisions, rank rules and Discord roles with you</li>
+        <li>Direct input on what gets built next</li>
+        <li>A discounted founding rate once paid plans start</li>
+        <li>No contract and no exclusivity</li>
+      </ul>
+      <div class="actions">
+        <a class="btn acc" href="mailto:rankverify@gmail.com?subject=RankVerify%20founding%20league">Apply as a founding league</a>
+      </div>
+      <p class="fine">Tell us your league's name, roughly how many players you check each season, and how you run rank checks today.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 RankVerify. Independent; not affiliated with Activision or Call of Duty.</span>
+    <a href="privacy.html">Privacy</a>
+    <a href="terms.html">Terms</a>
+    <a href="app/">Sign in</a>
+  </div>
+</footer>
 </body>
 </html>
