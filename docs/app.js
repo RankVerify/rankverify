@@ -148,6 +148,7 @@ function renderMessage(title, text, ...extra) {
 function renderSignedOut() {
   renderMessage('Sign in', 'Players: sign in to submit your rank history for division placement. Staff: sign in with the account that has your league role. RankVerify reads your roles in each league server; it never posts as you.',
     el('button', { class: 'big discord', onclick: signIn }, 'Sign in with Discord'));
+  app.append(el('div', { class: 'col', style: 'max-width:760px;margin:0 auto' }, aboutBlock(null, true)));
   app.querySelector('.hero')?.prepend(el('img', { class: 'logo', src: 'logo-mark.svg', alt: 'RankVerify', width: 88, height: 88 }));
   sb.rpc('public_leagues').then(({ data }) => {
     for (const l of data || []) app.append(el('div', { style: 'margin-top:28px' }, rulesBlock(l.name, l.title_name, l.settings)));
@@ -177,6 +178,38 @@ function mdBlock(src) {
   }
   return box;
 }
+// "What is RankVerify?" for players. settings: a league's settings (adds that league's VOD and
+// Combat Record rules), or null on the sign-in page, where the league isn't known yet.
+function aboutBlock(settings, open = true) {
+  const s = settings ? withDefaults(settings) : null;
+  const scan = s?.scanSeasons?.length ? s.scanSeasons.join(' and ') : '';
+  const li = (...t) => el('li', {}, ...t);
+  return el('details', { class: 'card about', open },
+    el('summary', {}, el('h2', { style: 'margin:0;display:inline' }, 'What is RankVerify?')),
+    el('p', {}, 'RankVerify is your league’s rank check site. Instead of sending screenshots to staff in DMs, you send your ranked history here. Staff verify it against your proof, the league’s rules are applied the same way to every player, and an admin makes the final call on your division.'),
+    el('p', {}, 'Your record is saved to your account and your Activision ID, so when a new Call of Duty comes out you keep your history and don’t start from zero.'),
+    el('h3', { style: 'margin-top:14px' }, 'What you’ll need'),
+    el('ul', { class: 'flags' },
+      li(el('strong', {}, 'Discord: '), 'you sign in with the account that’s in the league’s server. The site reads your roles. It never posts as you.'),
+      li(el('strong', {}, 'Your Activision ID '), '(Name#1234567). Keep it the same, because your history is tied to it.'),
+      li(el('strong', {}, 'Every ranked season you played '), 'in the current title, plus earlier titles the league asks for: the season name, your ', el('strong', {}, 'peak'), ' rank (the highest you reached, not where you finished), wins, losses and overall K/D.'),
+      li(el('strong', {}, 'A screenshot for every season. '), 'Use the original, full screen. Don’t crop or edit it.',
+        scan ? ` For ${scan}, it must be the Combat Record screen; the site reads it and fills in your W/L and K/D.` : ''),
+      !s ? li(el('strong', {}, 'A VOD, if your league asks for one: '), 'a Twitch, YouTube or Medal link. Your league’s requirements page will say.')
+        : s.vodRequired ? li(el('strong', {}, 'A VOD for every season (required): '), 'a Twitch, YouTube or Medal link, public or unlisted. Record one continuous video with no cuts: start on your profile with your Activision ID showing, then open each season’s rank and Combat Record. One video can cover all your seasons; paste the same link on each.')
+        : null,
+      li(el('strong', {}, 'Player details: '), 'your CMG and FACEIT profile links, CMG earnings, Pro Points, other Activision accounts, and whether you’ve played CCL/U18 or a LAN.'),
+      li(el('strong', {}, 'No ranked history? '), 'Tick “I have no ranked history to show” and staff will review you another way.')),
+    el('h3', { style: 'margin-top:14px' }, 'How it works'),
+    el('ol', { class: 'flags' },
+      li('Sign in, add your Activision ID, then tap ', el('strong', {}, 'New submission'), ' and pick the division you’re going for.'),
+      li('Add your seasons, proof and player details. Tap ', el('strong', {}, 'Save draft'), ' any time and come back later.'),
+      li('The checklist shows ✓ or ✗ for each requirement as you go. You can send with ✗ items, but staff will see you were warned.'),
+      li('Tick the agreement box and tap ', el('strong', {}, 'Send to staff'), '.'),
+      li('Staff check every season against your proof. If something is missing or unclear, it comes back to you with exactly what to fix.'),
+      li('An admin gives the final decision: ', el('strong', {}, 'Eligible'), ', ', el('strong', {}, 'Ineligible'), ' or ', el('strong', {}, 'Provisional'), ' (approved for now and reviewed again later). Track it under ', el('strong', {}, 'My submissions'), '.')),
+    el('p', { class: 'small warn' }, 'Edited screenshots, cut VODs or using someone else’s account will get your check denied. Every action on the site is logged.'));
+}
 function rulesBlock(name, title, settings) {
   const s = withDefaults(settings);
   return el('div', { class: 'col' },
@@ -189,7 +222,7 @@ function rulesBlock(name, title, settings) {
 }
 function viewRules() {
   const lg = league();
-  page('rules', rulesBlock(lg.name, titleName(lg.current_title), lg.settings));
+  page('rules', aboutBlock(lg.settings, !isStaff()), rulesBlock(lg.name, titleName(lg.current_title), lg.settings));
 }
 function renderNoAccess() {
   renderMessage('No league access', 'You need to be a member of a connected league’s Discord server (with the right role, if the league requires one). Access also needs refreshing every 24 hours.',
@@ -1006,7 +1039,9 @@ async function viewMine() {
       return el('a', { class: 'row', href: '#check-' + c.id },
         el('div', {}, el('strong', {}, `${c.title_name} · ${dn(c.requested_group)}`), el('div', { class: 'small muted' }, 'Updated ' + fmt(c.updated_at))),
         el('span', { class: res[1] }, res[0]), el('span', { class: 'hide-sm' }), el('span', { class: 'hide-sm small muted' }, c.player_message && c.status === 'player_draft' ? 'Changes requested' : ''));
-    }) : el('p', { class: 'muted' }, 'Nothing yet. Start with New submission.')));
+    }) : el('p', { class: 'muted' }, 'Nothing yet. Start with New submission.')),
+    rows.length ? el('p', { class: 'small muted', style: 'margin-top:16px' }, el('a', { href: '#rules' }, 'What is RankVerify and what do I need?'))
+      : aboutBlock(league()?.settings, true));
 }
 
 function viewPlayerNew() {
