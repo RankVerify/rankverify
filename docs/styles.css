@@ -106,3 +106,6 @@ details.about summary::marker{color:var(--mute)}
 details.about ol.flags{padding-left:22px;margin:0 0 12px}
 details.about ol.flags li{margin:6px 0;font-size:15px}
 details.about p{margin:10px 0}
+/* League hub (staff and captains) */
+td .rm,.card .rm{width:auto;min-height:40px;padding:0 12px;color:var(--bad);background:transparent;border:1px solid var(--line)}
+details.card>summary{list-style-position:outside}

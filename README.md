@@ -58,6 +58,8 @@ In the SQL Editor, run these in order (each once):
 5. `supabase/screenshot-scan.sql`: BO7 Season 2 and Season 3 need a Combat Record screenshot that the site reads (see *Screenshot reading* below).
 6. `supabase/blacksite-vod.sql`: Blacksite requires a VOD rank check for every season — a Twitch, YouTube or Medal link. Players can’t send without one and staff can’t tick *Verified* without one. Any league can turn this on or off under **Policy → Title and seasons**. Redeploy the `api` function after pulling this change.
 
+7. `supabase/league-hub.sql`: the **League Hub** — seasons, teams, rosters, schedule, results, player stats and the public stats pages at `/stats/`. Captains report matches with scoreboard screenshots; staff confirm them. See *League Hub* below.
+
 ### 4. Create the Discord application
 
 1. Go to **discord.com/developers/applications** → *New Application* → name it *RankVerify*.
@@ -136,3 +138,20 @@ Tips for players: use the original screenshot (not a resized or cropped copy), k
 ## Changing the screening rules in code
 
 The rules live in `docs/rankverify.js`. After editing it, run `node tools/build-function.mjs` to copy them into the server function, then paste the new `supabase/functions/api/index.ts` into the `api` function and deploy. The website preview and the official screening always use the same rules.
+
+
+## League Hub (public stats)
+
+Public pages at **`/stats/`** (no sign-in): Overview, Standings, Schedule, Results, Leaders, Teams, plus a page for every team, player and confirmed match. Works for every league that has a season, with a league and season picker.
+
+**Staff** (app → *League hub*): add a season, add teams by division, add players by Activision ID and set one captain per team, then build the schedule. Results a captain reports show under *Results to confirm*. Open one, check the numbers against the scoreboard screenshots, fix anything, and tap *Confirm result*. Staff can also enter results themselves, record forfeits, cancel or reopen a match.
+
+**Captains** (app → *My matches*): open the match, enter each map's mode, map and score, add the end-of-game scoreboard screenshot, tap *Read scoreboard* to fill in kills and deaths (read on the phone, nothing is sent anywhere), check every number, and send it to staff.
+
+**What's public:** in-game names (the Activision ID without the #numbers), rosters, confirmed results and stats, and a ✓ with the division a player was verified for. Screenshots, VODs, rank-check details and staff notes stay private. Nothing shows until staff confirm it.
+
+**Standings:** series wins, then map differential, maps won, head-to-head. Forfeits count as a series result with no maps. Playoff matches don't count toward standings.
+
+**Scoreboard reading** finds each rostered player's row and reads the numbers under the column headings it recognises (Score, Kills/E, Deaths/D, Assists/A, Damage). It's a helper, not proof: always check its numbers. Send a few real end-of-game screenshots from your title to tune it.
+
+Optional league settings (in `leagues.settings`): `hubModes` (list of modes, default Hardpoint, Search & Destroy, Overload, Control) and `hubMaps` (map names suggested when typing).

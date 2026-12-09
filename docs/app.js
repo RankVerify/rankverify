@@ -1,6 +1,7 @@
 // Pinned to an exact version so a changed copy on the CDN can't slip in. Update deliberately.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
 import { isVodUrl, VOD_HOSTS, RANKS, DEFAULT_SETTINGS, assess, assessAll, totals, seasonPolicy, divName, withDefaults, requirements, seasonGaps, playerChecklist, DECLARATION, SEND_BACK, sendBackMessage, needsScan, scanFor, scanKd, scanTag, scanGaps, scanOfFile, seasonNumber, photoFor, photoManual } from './rankverify.js';
+import { hubViews } from './hub-admin.js';
 
 const cfg = window.RV_CONFIG || {};
 const configured = !!cfg.supabaseUrl && !/YOUR-/.test(cfg.supabaseUrl + cfg.supabaseAnonKey);
@@ -238,19 +239,20 @@ function renderBar() {
         S.leagues.map(l => el('option', { value: l.id }, l.name)))
     : el('strong', {}, league()?.name || '');
   const role = { admin: 'Admin', staff: 'Staff', player: 'Player' }[access()] || '';
-  bar.replaceChildren(pick, el('span', { class: 'muted small' }, `${S.name} · ${role}`),
+  bar.replaceChildren(pick, el('a', { class: 'small', href: `../stats/#/${S.league}/overview` }, 'Stats'), el('span', { class: 'muted small' }, `${S.name} · ${role}`),
     el('button', { class: 'ghost', onclick: signOut }, 'Sign out'));
 }
 function tabs(on) {
   let t;
-  if (!isStaff()) t = [['mine', 'My submissions'], ['submit', 'New submission'], ['rules', 'Requirements'], ['profile', 'My profile']];
+  if (!isStaff()) t = [['mine', 'My submissions'], ['submit', 'New submission'], ['matches', 'My matches'], ['rules', 'Requirements'], ['profile', 'My profile']];
   else {
-    t = [['checks', 'Checks'], ['new', 'New check'], ['players', 'Players'], ['rules', 'Requirements']];
+    t = [['checks', 'Checks'], ['new', 'New check'], ['players', 'Players'], ['hub', 'League hub'], ['rules', 'Requirements']];
     if (isAdmin()) t.push(['queue', 'Sign-off queue'], ['log', 'Activity log'], ['policy', 'Policy']);
   }
   return el('nav', { class: 'tabs', 'aria-label': 'Sections' }, t.map(([k, label]) =>
     el('a', { href: '#' + k, class: k === on ? 'on' : '' }, label, k === 'queue' && S.queue ? el('span', { class: 'count' }, S.queue) : null)));
 }
+const hub = hubViews({ sb, el, page: (...a) => page(...a), card, toast, must, busy, league, isStaff, S, fmt, opts, titleName, dn });
 function page(on, ...kids) { app.replaceChildren(tabs(on), ...kids.flat().filter(k => k != null && k !== false)); }
 
 function confirmLeave() { return !S.dirty || confirm('Discard unsaved changes?'); }
@@ -265,7 +267,9 @@ async function route() {
   window.scrollTo(0, 0);
   try {
     if (h === 'rules') return viewRules();
+    if (h.startsWith('hubmatch-')) return await hub.viewMatch(h.slice(9));
     if (!isStaff()) {
+      if (h === 'matches') return await hub.viewMyMatches();
       if (h === 'profile' || !S.me) return viewProfile();
       if (h.startsWith('check-')) return await playerCheck(h.slice(6));
       if (h === 'submit') return viewPlayerNew();
@@ -279,6 +283,7 @@ async function route() {
     if (h.startsWith('player-')) return await viewPlayer(h.slice(7));
     if (h === 'new') return viewEditor(null, [], 'staff');
     if (h === 'players') return viewPlayers();
+    if (h === 'hub') return await hub.viewHub();
     if (isAdmin() && h === 'queue') return await viewQueue();
     if (isAdmin() && h === 'log') return await viewLog();
     if (isAdmin() && h === 'policy') return viewPolicy();
@@ -1100,6 +1105,20 @@ function describe(x) {
       if (o?.player_id !== n?.player_id) return `moved ${n?.player_tag} to a merged player record`;
       if (JSON.stringify(o?.extras) !== JSON.stringify(n?.extras)) return `edited ${n?.player_tag}'s player details${n?.extras_verified ? ' (verified)' : ''}`;
       return `edited ${n?.player_tag}: ${changes(o, n, ['requested_group', 'notes', 'extras_verified']).join(', ')}`;
+    case 'hub_seasons.insert': return `added season ${d.name}`;
+    case 'hub_seasons.update': return `updated season ${d.name}`;
+    case 'hub_seasons.delete': return `deleted season ${d.name}`;
+    case 'teams.insert': return `added team ${d.name}`;
+    case 'teams.update': return `edited team ${d.name}`;
+    case 'teams.delete': return `deleted team ${d.name}`;
+    case 'team_players.insert': return `added a player to a roster${d.role === 'captain' ? ' as captain' : ''}`;
+    case 'team_players.update': return `changed a roster role to ${d.role}`;
+    case 'team_players.delete': return 'removed a player from a roster';
+    case 'match.reported': return `reported a match result (${d.home_maps}–${d.away_maps})`;
+    case 'match.confirmed': return `confirmed a match result (${d.home_maps}–${d.away_maps})`;
+    case 'match.forfeit': return 'recorded a forfeit';
+    case 'match.cancelled': return 'cancelled a match';
+    case 'match.reopen': return 'reopened a match';
     case 'check_seasons.insert': return `added season ${seasonName(n || {}, '')}: ${n?.peak_rank}, ${n?.wins ?? '?'}–${n?.losses ?? '?'}${n?.kd != null ? `, ${n.kd} K/D` : ''}${n?.verified ? ', verified' : ''}`;
     case 'check_seasons.delete': return `removed season ${seasonName(o || {}, '')}`;
     case 'check_seasons.update': {
@@ -1137,6 +1156,7 @@ async function viewLog() {
     if (who.value) q = q.eq('actor', who.value);
     const rows = must(await q) || [];
     list.replaceChildren(...(rows.length ? rows.map(x => el('li', {}, el('time', {}, fmt(x.at)), el('strong', {}, nameOf(x.actor)), ' ', describe(x),
+      x.detail?.match_id ? [' · ', el('a', { href: '#hubmatch-' + x.detail.match_id }, 'match')] :
       x.check_id ? [' · ', el('a', { href: '#check-' + x.check_id }, 'open')] : x.detail?.player_id || x.detail?.kept ? [' · ', el('a', { href: '#player-' + (x.detail.kept || x.detail.player_id) }, 'player')] : null))
       : [el('li', { class: 'muted' }, 'No activity yet.')]));
   };

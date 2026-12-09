@@ -396,3 +396,18 @@ function sameFrame(a, b) {
   for (let i = 0; i < a.data.length; i += 4 * 97) { n++; if (Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]) > 30) diff++; }
   return diff / n < 0.01;
 }
+
+// file: an image File. All words on it, for reading other screens (match scoreboards).
+// Small screenshots are enlarged first so thin scoreboard text reads.
+export async function readWords(file) {
+  const bmp = await createImageBitmap(file);
+  const k = bmp.width < 1600 ? 2 : 1;
+  const c = document.createElement('canvas'); c.width = bmp.width * k; c.height = bmp.height * k;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingQuality = 'high'; ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  const img = ctx.getImageData(0, 0, c.width, c.height);
+  // Light text on a dark scoreboard: invert to dark-on-light for OCR.
+  for (let i = 0; i < img.data.length; i += 4) { const v = 255 - Math.max(img.data[i], img.data[i + 1], img.data[i + 2]); img.data[i] = img.data[i + 1] = img.data[i + 2] = v; }
+  const words = await browserOcr(img, { psm: 11 });
+  return words.map(w => ({ ...w, x0: w.x0 / k, x1: w.x1 / k, y0: w.y0 / k, y1: w.y1 / k }));
+}
